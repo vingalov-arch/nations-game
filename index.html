@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Нации" />
+  <title>Нации — Логическая головоломка</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-layout">
+  <main class="app-container">
+    <!-- Верхняя панель: Назад / Уровень / Очки / Настройки -->
+    <header class="top-bar">
+      <button id="btn-back" class="icon-btn" title="Выбор уровня" aria-label="Выбор уровня">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+
+      <div class="stats-group">
+        <div id="level-stat-box" class="stat-item" title="Нажмите для выбора уровня">
+          <span class="stat-label">Уровень</span>
+          <span id="level-value" class="stat-value">53</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Очки</span>
+          <span id="score-value" class="stat-value">8640</span>
+        </div>
+      </div>
+
+      <button id="btn-settings" class="icon-btn" title="Настройки" aria-label="Настройки">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Капсула жизней (3 золотые короны) -->
+    <div id="lives-container" class="lives-pill" aria-label="Жизни"></div>
+
+    <!-- 3 карточки-памятки с правилами игры -->
+    <section class="rules-bar" aria-label="Правила игры">
+      <!-- Правило 1: 1 нация на цвет -->
+      <div class="rule-card">
+        <svg viewBox="0 0 36 36" class="rule-mini-grid">
+          <rect x="1" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 4L8 8M8 4L4 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M16 4L20 8M20 4L16 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="25" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M28 4L32 8M32 4L28 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="1" y="13" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 16L8 20M8 16L4 20" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="13" width="10" height="10" rx="2" fill="#F2C94C"/>
+          <circle cx="18" cy="18.5" r="3.4" fill="#F7D6A3" stroke="#4A2E18" stroke-width="1"/>
+          <path d="M14.5 16.5 L18 14 L21.5 16.5 Z" fill="#C93B2B"/>
+          <rect x="25" y="13" width="10" height="10" rx="2" fill="#D5C3B8"/>
+          <rect x="1" y="25" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 28L8 32M8 28L4 32" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="25" width="10" height="10" rx="2" fill="#D5C3B8"/>
+          <rect x="25" y="25" width="10" height="10" rx="2" fill="#D5C3B8"/>
+        </svg>
+        <div class="rule-text">1 нация на цвет</div>
+      </div>
+
+      <!-- Правило 2: 1 нация на строку и столбец -->
+      <div class="rule-card">
+        <svg viewBox="0 0 36 36" class="rule-mini-grid">
+          <rect x="1" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 4L8 8M8 4L4 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="1" width="10" height="10" rx="2" fill="#A86844"/>
+          <circle cx="18" cy="6.5" r="3.4" fill="#CE855A" stroke="#3E2211" stroke-width="1"/>
+          <path d="M15 4.5 L18 2 L21 4.5 Z" fill="#29B6F6"/>
+          <rect x="25" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M28 4L32 8M32 4L28 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="1" y="13" width="10" height="10" rx="2" fill="#D5C3B8"/>
+          <rect x="13" y="13" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M16 16L20 20M20 16L16 20" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="25" y="13" width="10" height="10" rx="2" fill="#D5C3B8"/>
+          <rect x="1" y="25" width="10" height="10" rx="2" fill="#D5C3B8"/>
+          <rect x="13" y="25" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M16 28L20 32M20 28L16 32" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="25" y="25" width="10" height="10" rx="2" fill="#D5C3B8"/>
+        </svg>
+        <div class="rule-text">1 на строку и столбец</div>
+      </div>
+
+      <!-- Правило 3: Нации не могут касаться -->
+      <div class="rule-card">
+        <svg viewBox="0 0 36 36" class="rule-mini-grid">
+          <rect x="1" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 4L8 8M8 4L4 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M16 4L20 8M20 4L16 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="25" y="1" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M28 4L32 8M32 4L28 8" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="1" y="13" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 16L8 20M8 16L4 20" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="13" width="10" height="10" rx="2" fill="#3D3D46"/>
+          <circle cx="18" cy="18.5" r="3.4" fill="#633B26" stroke="#FFF" stroke-width="0.8"/>
+          <path d="M15 16 L18 13 L21 16 Z" fill="#FFD700"/>
+          <rect x="25" y="13" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M28 16L32 20M32 16L28 20" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="1" y="25" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M4 28L8 32M8 28L4 32" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="13" y="25" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M16 28L20 32M20 28L16 32" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="25" y="25" width="10" height="10" rx="2" fill="#9E7B66"/><path d="M28 28L32 32M32 28L28 32" stroke="#FFF" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <div class="rule-text">Не могут касаться</div>
+      </div>
+    </section>
+
+    <!-- Информационная строка-подсказка о текущей/выбранной нации -->
+    <div id="nation-tooltip" class="nation-tooltip"></div>
+
+    <!-- Игровое поле с верхней вкладкой-ушком наций -->
+    <section class="board-section">
+      <div id="nations-progress-tab" class="nations-progress-tab" aria-label="Прогресс расселения наций"></div>
+      <div class="board-frame">
+        <div id="grid-board" class="grid-board" role="grid" aria-label="Игровое поле"></div>
+      </div>
+    </section>
+
+    <!-- Нижняя панель из 3 бустеров с красными бейджами -->
+    <section class="boosters-bar" aria-label="Бустеры и подсказки">
+      <!-- Бустер 1: Посол (размещает представителя нации) -->
+      <button id="booster-ambassador" class="booster-btn" title="Посол: разместить представителя одной из наций">
+        <span id="badge-ambassador" class="booster-badge">11</span>
+        <svg viewBox="0 0 64 64" class="booster-icon">
+          <circle cx="32" cy="39" r="17" fill="#FFDFC8" stroke="#6E4E37" stroke-width="2"/>
+          <path d="M22 36 Q25 33 28 36" fill="none" stroke="#2C1E14" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="40" cy="36" r="2.3" fill="#2C1E14"/>
+          <path d="M26 44 Q32 50 38 44 Z" fill="#E53935" stroke="#6E4E37" stroke-width="1.5"/>
+          <path d="M13 26 L16 11 L25 19 L32 9 L39 19 L48 11 L51 26 Z" fill="#FFD700" stroke="#8C6200" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="32" cy="19" r="2.5" fill="#E53935"/>
+        </svg>
+      </button>
+
+      <!-- Бустер 2: Лампочка (логическая подсказка) -->
+      <button id="booster-hint" class="booster-btn" title="Подсказка: подсветить верную клетку">
+        <span id="badge-hint" class="booster-badge">5</span>
+        <svg viewBox="0 0 64 64" class="booster-icon">
+          <path d="M32 10 C20 10 13 19 13 29 C13 36 18 41 21 46 L43 46 C46 41 51 36 51 29 C51 19 44 10 32 10 Z"
+                fill="#FFD54F" stroke="#F57F17" stroke-width="2.2" stroke-linejoin="round"/>
+          <ellipse cx="25" cy="23" rx="4" ry="7" transform="rotate(-25 25 23)" fill="#FFF9C4" opacity="0.75"/>
+          <rect x="22" y="46" width="20" height="5" rx="2.5" fill="#7E57C2" stroke="#4527A0" stroke-width="1.6"/>
+          <rect x="24" y="51" width="16" height="4.5" rx="2" fill="#9575CD" stroke="#4527A0" stroke-width="1.6"/>
+          <path d="M27 55.5 Q32 60 37 55.5" fill="#5E35B1" stroke="#4527A0" stroke-width="1.6"/>
+        </svg>
+      </button>
+
+      <!-- Бустер 3: Компас разведки (убирает крестиками неверные клетки) -->
+      <button id="booster-compass" class="booster-btn" title="Разведка: отметить крестиками до 8 неверных клеток">
+        <span id="badge-compass" class="booster-badge">1</span>
+        <svg viewBox="0 0 64 64" class="booster-icon">
+          <circle cx="32" cy="34" r="21" fill="#ECEFF1" stroke="#546E7A" stroke-width="2.5"/>
+          <circle cx="32" cy="34" r="17" fill="#FFFFFF" stroke="#CFD8DC" stroke-width="1.5"/>
+          <circle cx="32" cy="9" r="3.5" fill="none" stroke="#546E7A" stroke-width="2.2"/>
+          <!-- Стрелка компаса -->
+          <polygon points="32,19 37,34 27,34" fill="#E53935"/>
+          <polygon points="32,49 37,34 27,34" fill="#455A64"/>
+          <circle cx="32" cy="34" r="3" fill="#FFD700" stroke="#546E7A" stroke-width="1.5"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Дополнительные удобные кнопки управления -->
+    <div class="quick-controls">
+      <button id="btn-undo" class="pill-btn" title="Отменить последнее действие">↩ Отменить</button>
+      <button id="btn-clear" class="pill-btn" title="Очистить поле и начать уровень с нуля">🔄 Сбросить</button>
+      <button id="btn-quick-mode" class="pill-btn" title="Переключить режим установки в 1 клик">⚡ Быстрый тап: Выкл</button>
+      <button id="btn-legend" class="pill-btn" title="Посмотреть все 10 наций и их цвета">🌍 Нации и цвета</button>
+    </div>
+  </main>
+
+  <!-- Боковая панель справа от поля: Умная подсказка + Алгоритм решения -->
+  <aside class="algo-panel" aria-label="Алгоритм решения и подсказки">
+    <div class="algo-panel-header">
+      <div>
+        <h2 class="algo-panel-title">🧠 Алгоритм решения</h2>
+        <p class="algo-panel-subtitle">Проверяйте правила сверху вниз — уровень решается без угадывания</p>
+      </div>
+    </div>
+
+    <!-- Карточка активной логической подсказки -->
+    <div id="active-hint-card" class="hint-card">
+      <div class="hint-card-top">
+        <span id="hint-rule-badge" class="hint-badge">Готов к анализу</span>
+      </div>
+      <p id="hint-explanation" class="hint-explanation">
+        Нажмите <strong>💡 Лампочку</strong> под полем или кнопку ниже — движок найдёт самый простой логический шаг и подсветит клетки.
+      </p>
+      <div class="hint-actions">
+        <button id="btn-find-step" class="hint-action-btn primary">🔍 Найти шаг</button>
+        <button id="btn-apply-hint" class="hint-action-btn apply hidden">✓ Применить</button>
+        <button id="btn-clear-hint" class="hint-action-btn ghost hidden" title="Снять подсветку">✕</button>
+      </div>
+      <div id="hint-legend-row" class="hint-legend hidden">
+        <span class="hint-legend-item"><i class="dot-reason"></i> Причина</span>
+        <span class="hint-legend-item"><i class="dot-place"></i> Поставить нацию</span>
+        <span class="hint-legend-item"><i class="dot-cross"></i> Вычеркнуть ✕</span>
+      </div>
+    </div>
+
+    <!-- Список шагов алгоритма (заполняется из hints.js) -->
+    <div id="algo-steps-list" class="algo-steps-list"></div>
+  </aside>
+  </div>
+
+  <!-- Модальное окно: Справочник наций и цветов -->
+  <div id="modal-legend" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">Нации и территории</h2>
+      <p class="modal-subtitle">Каждый цвет на карте закреплён за своей культурой и традиционным историческим образом:</p>
+      <div id="legend-list-container" class="nations-legend-list"></div>
+      <button class="primary-btn" data-close-modal="modal-legend">Понятно</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Выбор уровня -->
+  <div id="modal-levels" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">Выбор уровня</h2>
+      <p class="modal-subtitle">Каждый уровень гарантированно имеет единственное логическое решение:</p>
+      <button id="btn-load-demo53" class="secondary-btn" style="margin-bottom: 10px;">
+        📸 Уровень 53 (как на скриншоте — 1 ход до победы)
+      </button>
+      <div id="levels-grid-container" class="levels-grid"></div>
+      <button class="primary-btn" data-close-modal="modal-levels">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Настройки -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">Настройки</h2>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Авто-крестики</div>
+          <div class="setting-desc">Автоматически ставить ✕ по линии, цвету и вокруг нации</div>
+        </div>
+        <input id="toggle-auto-cross" type="checkbox" class="toggle-input" checked />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Звуковые эффекты</div>
+          <div class="setting-desc">Звуки при ходе, победе и бустерах</div>
+        </div>
+        <input id="toggle-sound" type="checkbox" class="toggle-input" checked />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Строгая проверка хода</div>
+          <div class="setting-desc">Сразу сообщать об ошибке, если клетка не совпадает с ответом</div>
+        </div>
+        <input id="toggle-strict" type="checkbox" class="toggle-input" />
+      </div>
+
+      <button class="primary-btn" data-close-modal="modal-settings">Сохранить</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Победа на уровне -->
+  <div id="modal-win" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align: center;">
+      <div style="font-size: 46px; margin-bottom: 6px;">🎉👑🌍</div>
+      <h2 class="modal-title">Уровень <span id="win-level-num">53</span> пройден!</h2>
+      <p class="modal-subtitle">
+        Все нации расселены по своим территориям в полном согласии!<br/>
+        Награда за уровень: <strong id="win-score-bonus">+300</strong> очков
+      </p>
+      <button id="btn-next-level" class="primary-btn">Следующий уровень →</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Закончились жизни -->
+  <div id="modal-lose" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align: center;">
+      <div style="font-size: 44px; margin-bottom: 6px;">💔🛡️</div>
+      <h2 class="modal-title">Попытки закончились</h2>
+      <p class="modal-subtitle">
+        Дипломатическое равновесие было нарушено трижды. Восстановить попытки или начать уровень заново?
+      </p>
+      <button id="btn-revive" class="primary-btn">Восстановить 3 короны 👑</button>
+      <button id="btn-retry-level" class="secondary-btn">Начать уровень сначала</button>
+    </div>
+  </div>
+
+  <script src="nations.js"></script>
+  <script src="generator.js"></script>
+  <script src="hints.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
