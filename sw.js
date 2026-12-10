@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nations-game-v1';
+const CACHE_NAME = 'nations-game-v2';
 const ASSETS = [
   './',
   './index.html',

@@ -767,9 +767,16 @@
 
   // Обработка жестов мыши и тача (поддержка и клика, и свайпа для массовых крестиков)
   function bindBoardEvents() {
-    function getCoordsFromEvent(e) {
-      const touch = e.touches && e.touches[0] ? e.touches[0] : e;
-      const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    let activePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let lastTapTime = 0;
+    let lastTapKey = '';
+    const DRAG_THRESHOLD_PX = 12;
+    const DOUBLE_TAP_GUARD_MS = 130;
+
+    function getCoordsFromPoint(clientX, clientY) {
+      const target = document.elementFromPoint(clientX, clientY);
       if (!target) return null;
       const cell = target.closest('.grid-cell');
       if (!cell) return null;
@@ -779,11 +786,36 @@
       };
     }
 
+    function resetDragState() {
+      activePointerId = null;
+      state.isDragging = false;
+      state.dragMoved = false;
+      state.dragSnapshotSaved = false;
+      state.startCell = null;
+      state.dragMode = null;
+    }
+
     function onPointerDown(e) {
       if (e.button !== undefined && e.button !== 0) return;
-      const coords = getCoordsFromEvent(e);
-      if (!coords) return;
+      if (!e.isPrimary) return;
+      // Игнорируем второе одновременное касание (мультитач / касание ладонью)
+      if (activePointerId !== null) return;
 
+      const cell = e.target && e.target.closest ? e.target.closest('.grid-cell') : null;
+      if (!cell) return;
+
+      if (e.pointerType === 'touch') {
+        e.preventDefault();
+      }
+
+      const coords = {
+        r: Number(cell.getAttribute('data-r')),
+        c: Number(cell.getAttribute('data-c'))
+      };
+
+      activePointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
       state.isDragging = true;
       state.dragMoved = false;
       state.dragSnapshotSaved = false;
@@ -794,8 +826,12 @@
     }
 
     function onPointerMove(e) {
-      if (!state.isDragging) return;
-      const coords = getCoordsFromEvent(e);
+      if (!state.isDragging || e.pointerId !== activePointerId) return;
+
+      const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+      if (!state.dragMoved && dist < DRAG_THRESHOLD_PX) return;
+
+      const coords = getCoordsFromPoint(e.clientX, e.clientY);
       if (!coords) return;
 
       if (coords.r !== state.startCell.r || coords.c !== state.startCell.c) {
@@ -824,24 +860,45 @@
       }
     }
 
-    function onPointerUp() {
-      if (!state.isDragging) return;
+    function onPointerUp(e) {
+      if (!state.isDragging || e.pointerId !== activePointerId) return;
       const wasMoved = state.dragMoved;
       const start = state.startCell;
-      state.isDragging = false;
-      state.dragMoved = false;
-      state.startCell = null;
+      const endCoords = getCoordsFromPoint(e.clientX, e.clientY);
+      resetDragState();
 
       if (!wasMoved && start) {
+        // Срабатываем только если палец отпущен на той же клетке (увели палец в сторону — отмена)
+        if (!endCoords || endCoords.r !== start.r || endCoords.c !== start.c) return;
+
+        // Защита от дребезга / фантомного двойного клика на тач-экране
+        const now = performance.now();
+        const key = `${start.r},${start.c}`;
+        if (key === lastTapKey && (now - lastTapTime) < DOUBLE_TAP_GUARD_MS) {
+          return;
+        }
+        lastTapKey = key;
+        lastTapTime = now;
+
         handleCellClick(start.r, start.c);
       } else if (wasMoved) {
         saveToStorage();
       }
     }
 
-    els.gridBoard.addEventListener('pointerdown', onPointerDown);
+    function onPointerCancel(e) {
+      if (activePointerId === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+      const wasMoved = state.dragMoved;
+      resetDragState();
+      if (wasMoved) saveToStorage();
+    }
+
+    els.gridBoard.addEventListener('pointerdown', onPointerDown, { passive: false });
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('blur', resetDragState);
   }
 
   // Наполнение модалки со справочником всех 10 наций
